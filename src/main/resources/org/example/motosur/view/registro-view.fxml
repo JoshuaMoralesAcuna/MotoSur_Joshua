@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="org.example.motosur.controller.RegistroController"
+            prefWidth="720.0"
+            prefHeight="720.0"
+            styleClass="ventana">
+
+    <top>
+        <VBox spacing="5.0" styleClass="encabezado">
+            <padding>
+                <Insets top="20" right="25" bottom="15" left="25"/>
+            </padding>
+            <Label text="Registrar vehículo" styleClass="titulo"/>
+            <Label text="Ingrese los datos del vehículo y su propietario."
+                   styleClass="subtitulo"/>
+        </VBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true">
+            <content>
+                <VBox spacing="14.0">
+                    <padding>
+                        <Insets top="18" right="25" bottom="18" left="25"/>
+                    </padding>
+
+                    <Label text="Datos del vehículo" styleClass="seccion"/>
+
+                    <GridPane hgap="12" vgap="10">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50"/>
+                            <ColumnConstraints percentWidth="50"/>
+                        </columnConstraints>
+
+                        <Label text="Tipo de vehículo" GridPane.rowIndex="0"/>
+                        <ComboBox fx:id="cmbTipo" promptText="Seleccione tipo"
+                                  maxWidth="Infinity"
+                                  GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+                        <Label text="Patente" GridPane.rowIndex="1"/>
+                        <TextField fx:id="txtPatente" promptText="Ej: BCDF12"
+                                   GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+                        <Label text="Marca" GridPane.rowIndex="2"/>
+                        <TextField fx:id="txtMarca"
+                                   GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+
+                        <Label text="Modelo" GridPane.rowIndex="3"/>
+                        <TextField fx:id="txtModelo"
+                                   GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+
+                        <Label text="Año de fabricación" GridPane.rowIndex="4"/>
+                        <TextField fx:id="txtAnio" promptText="Ej: 2022"
+                                   GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+
+                        <Label text="Kilometraje" GridPane.rowIndex="5"/>
+                        <TextField fx:id="txtKilometraje" promptText="Ej: 50000"
+                                   GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+                    </GridPane>
+
+                    <Separator/>
+
+                    <Label text="Datos específicos" styleClass="seccion"/>
+
+                    <GridPane fx:id="panelAuto" hgap="12" vgap="10">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50"/>
+                            <ColumnConstraints percentWidth="50"/>
+                        </columnConstraints>
+                        <Label text="Cantidad de puertas" GridPane.rowIndex="0"/>
+                        <TextField fx:id="txtPuertas" promptText="2 a 5"
+                                   GridPane.columnIndex="1"/>
+                        <Label text="Combustible" GridPane.rowIndex="1"/>
+                        <ComboBox fx:id="cmbCombustible" promptText="Seleccione"
+                                  maxWidth="Infinity"
+                                  GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                    </GridPane>
+
+                    <GridPane fx:id="panelMoto" hgap="12" vgap="10">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50"/>
+                            <ColumnConstraints percentWidth="50"/>
+                        </columnConstraints>
+                        <Label text="Cilindrada (cc)" GridPane.rowIndex="0"/>
+                        <TextField fx:id="txtCilindrada" promptText="50 a 2000"
+                                   GridPane.columnIndex="1"/>
+                        <Label text="Uso" GridPane.rowIndex="1"/>
+                        <ComboBox fx:id="cmbUso" promptText="Seleccione"
+                                  maxWidth="Infinity"
+                                  GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                    </GridPane>
+
+                    <GridPane fx:id="panelCamion" hgap="12" vgap="10">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50"/>
+                            <ColumnConstraints percentWidth="50"/>
+                        </columnConstraints>
+                        <Label text="Capacidad de carga (toneladas)" GridPane.rowIndex="0"/>
+                        <TextField fx:id="txtCapacidad" promptText="Máximo 45"
+                                   GridPane.columnIndex="1"/>
+                        <Label text="Cantidad de ejes" GridPane.rowIndex="1"/>
+                        <TextField fx:id="txtEjes" promptText="2 a 9"
+                                   GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                    </GridPane>
+
+                    <Separator/>
+
+                    <Label text="Datos del propietario" styleClass="seccion"/>
+
+                    <Label text="¿Cómo desea asociar al propietario?"/>
+                    <ComboBox fx:id="cmbModoPropietario"
+                              promptText="Seleccione una opción"
+                              maxWidth="Infinity"/>
+
+                    <GridPane fx:id="panelPropietario" hgap="12" vgap="10">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50"/>
+                            <ColumnConstraints percentWidth="50"/>
+                        </columnConstraints>
+
+                        <Label text="RUT" GridPane.rowIndex="0"/>
+                        <TextField fx:id="txtRut" promptText="Ej: 12345678-9"
+                                   GridPane.columnIndex="1"/>
+
+                        <Label text="Nombre completo" GridPane.rowIndex="1"/>
+                        <TextField fx:id="txtNombre"
+                                   GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+                        <Label text="Teléfono (9 dígitos)" GridPane.rowIndex="2"/>
+                        <TextField fx:id="txtTelefono" promptText="912345678"
+                                   GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                    </GridPane>
+
+                    <Label fx:id="lblMensaje" wrapText="true"
+                           styleClass="mensaje"/>
+
+                    <HBox spacing="10" alignment="CENTER_RIGHT">
+                        <Button text="Cancelar" onAction="#cancelar"
+                                styleClass="boton-secundario"/>
+                        <Button text="Guardar vehículo" onAction="#guardarVehiculo"
+                                styleClass="boton-principal"/>
+                    </HBox>
+
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+</BorderPane>

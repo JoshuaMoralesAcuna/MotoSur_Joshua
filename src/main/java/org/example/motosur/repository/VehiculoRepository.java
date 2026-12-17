@@ -85,19 +85,19 @@ public class VehiculoRepository {
             }
         }
 
-        // busca al propietario en la base de datos
         Propietario propietarioBD =
                 propietarioDAO.obtenerPorRut(propietario.getRut());
 
-        if (propietarioBD == null) {
+        boolean propietarioNuevo = propietarioBD == null;
 
-            // registra al propietario si todavia no existe
-            propietarioDAO.insertar(propietario);
+        if (propietarioNuevo) {
+
+            // todavía no se guarda en MySQL.
             propietarioBD = propietario;
 
         } else {
 
-            // recupera la instancia que ya tiene asociados sus vehiculos
+            // recupera la instancia que ya tiene asociados sus vehículos
             for (Vehiculo registrado : vehiculosRegistrados) {
 
                 if (registrado.getPropietario().getRut()
@@ -123,11 +123,16 @@ public class VehiculoRepository {
             );
         }
 
-        // asocia el propietario y registra el vehiculo en MySQL
+// registra el propietario solamente después de validar los límites
+        if (propietarioNuevo) {
+            propietarioDAO.insertar(propietarioBD);
+        }
+
+// asocia el propietario y registra el vehículo
         vehiculo.asignarPropietario(propietarioBD);
         vehiculoDAO.insertar(vehiculo);
 
-        // actualiza la relacion en el modelo
+// actualiza la relación en el modelo
         propietarioBD.agregarVehiculo(vehiculo);
     }
 
@@ -247,6 +252,7 @@ public class VehiculoRepository {
         );
     }
 
+
     // elimina un vehiculo si todavia no ha sido entregado
     public void eliminarVehiculo(Vehiculo vehiculo) throws SQLException {
 
@@ -270,8 +276,14 @@ public class VehiculoRepository {
             );
         }
 
-        // primero elimina el registro de MySQL
+        // elimina primero el registro de MySQL
         vehiculoDAO.eliminar(registrado.getPatente());
+
+        // actualiza la relacion del propietario
+        if (registrado.getPropietario() != null) {
+            registrado.getPropietario().quitarVehiculo(registrado);
+        }
     }
+
 }
 

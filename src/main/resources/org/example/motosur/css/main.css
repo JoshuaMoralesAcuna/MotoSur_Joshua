@@ -113,3 +113,25 @@
     -fx-font-size: 12px;
     -fx-text-fill: #536273;
 }
+
+/* colores de las filas según el estado del vehículo */
+
+/* vehículo recién recibido */
+.table-row-cell.estado-recibido {
+    -fx-background-color: #F8FAFC;
+}
+
+/* vehículo en reparación */
+.table-row-cell.estado-reparacion {
+    -fx-background-color: #FFF7ED;
+}
+
+/* vehículo listo */
+.table-row-cell.estado-listo {
+    -fx-background-color: #F0FDF4;
+}
+
+/* vehículo entregado */
+.table-row-cell.estado-entregado {
+    -fx-background-color: #EFF6FF;
+}

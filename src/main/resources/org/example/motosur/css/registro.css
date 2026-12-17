@@ -1,0 +1,69 @@
+
+.ventana {
+    -fx-background-color: #f5f6f8;
+    -fx-font-family: "Arial";
+}
+
+.encabezado {
+    -fx-background-color: #ffffff;
+    -fx-border-color: transparent transparent #dce1e8 transparent;
+}
+
+.titulo {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #24364b;
+}
+
+.subtitulo {
+    -fx-font-size: 13px;
+    -fx-text-fill: #687789;
+}
+
+.seccion {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #294b70;
+}
+
+.label {
+    -fx-text-fill: #374151;
+}
+
+.text-field, .combo-box {
+    -fx-background-color: white;
+    -fx-border-color: #cbd5e1;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+    -fx-padding: 7px;
+}
+
+.text-field:focused, .combo-box:focused {
+    -fx-border-color: #3975ad;
+}
+
+.mensaje {
+    -fx-text-fill: #b45309;
+    -fx-font-weight: bold;
+}
+
+.boton-principal {
+    -fx-background-color: #315f8c;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 9px 16px;
+    -fx-background-radius: 4px;
+    -fx-cursor: hand;
+}
+
+.boton-principal:hover {
+    -fx-background-color: #24496e;
+}
+
+.boton-secundario {
+    -fx-background-color: #e5e7eb;
+    -fx-text-fill: #374151;
+    -fx-padding: 9px 16px;
+    -fx-background-radius: 4px;
+    -fx-cursor: hand;
+}

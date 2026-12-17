@@ -19,6 +19,7 @@ import org.example.motosur.repository.VehiculoRepository;
 import java.sql.SQLException;
 import java.text.NumberFormat;
 import java.util.Locale;
+import javafx.scene.control.TableRow;
 
 // controlador de la ventana principal de MotorSur
 public class MainController {
@@ -88,6 +89,42 @@ public class MainController {
         // conecta la lista filtrada con la tabla
         tablaVehiculos.setItems(listaFiltrada);
 
+        // aplica una clase visual según el estado del vehículo
+        tablaVehiculos.setRowFactory(tabla -> new TableRow<>() {
+
+            @Override
+            protected void updateItem(Vehiculo vehiculo, boolean vacio) {
+                super.updateItem(vehiculo, vacio);
+
+                getStyleClass().removeAll(
+                        "estado-recibido",
+                        "estado-reparacion",
+                        "estado-listo",
+                        "estado-entregado"
+                );
+
+                if (vehiculo == null || vacio) {
+                    return;
+                }
+
+                switch (vehiculo.getEstado()) {
+
+                    case RECIBIDO ->
+                            getStyleClass().add("estado-recibido");
+
+                    case EN_REPARACION ->
+                            getStyleClass().add("estado-reparacion");
+
+                    case LISTO ->
+                            getStyleClass().add("estado-listo");
+
+                    case ENTREGADO ->
+                            getStyleClass().add("estado-entregado");
+                }
+            }
+        });
+
+
         // configura la información de cada columna
         colPatente.setCellValueFactory(
                 dato -> new ReadOnlyStringWrapper(
@@ -109,11 +146,17 @@ public class MainController {
                 )
         );
 
-        colEstado.setCellValueFactory(
-                dato -> new ReadOnlyStringWrapper(
-                        dato.getValue().getEstado().toString()
-                )
-        );
+        // muestra el estado con un nombre más legible
+        colEstado.setCellValueFactory(datos -> {
+            String estado = switch (datos.getValue().getEstado()) {
+                case RECIBIDO -> "Recibido";
+                case EN_REPARACION -> "En reparación";
+                case LISTO -> "Listo";
+                case ENTREGADO -> "Entregado";
+            };
+
+            return new ReadOnlyStringWrapper(estado);
+        });
 
         colCosto.setCellValueFactory(
                 dato -> new ReadOnlyStringWrapper(
@@ -218,16 +261,24 @@ public class MainController {
             String patente = vehiculo.getPatente().toLowerCase();
 
             String nombrePropietario = "";
+            String rutPropietario = "";
 
             if (vehiculo.getPropietario() != null) {
+
                 nombrePropietario = vehiculo.getPropietario()
                         .getNombreCompleto()
+                        .toLowerCase();
+
+                rutPropietario = vehiculo.getPropietario()
+                        .getRut()
                         .toLowerCase();
             }
 
             boolean coincideBusqueda =
                     patente.contains(texto)
-                            || nombrePropietario.contains(texto);
+                            || nombrePropietario.contains(texto)
+                            || rutPropietario.contains(texto);
+
 
             // comprueba si coincide con el tipo seleccionado
             boolean coincideTipo =
@@ -250,12 +301,48 @@ public class MainController {
     // abre el formulario para registrar un vehículo
     @FXML
     private void abrirRegistro() {
-        lblMensaje.setText(
-                "El formulario de registro se implementará en el siguiente paso."
-        );
+
+        try {
+
+            javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(
+                    getClass().getResource(
+                            "/org/example/motosur/view/registro-view.fxml"
+                    )
+            );
+
+            javafx.scene.Parent root = loader.load();
+
+            javafx.scene.Scene scene = new javafx.scene.Scene(root);
+
+            scene.getStylesheets().add(
+                    getClass().getResource(
+                            "/org/example/motosur/css/registro.css"
+                    ).toExternalForm()
+            );
+
+            javafx.stage.Stage ventana = new javafx.stage.Stage();
+
+            ventana.setTitle("MotorSur - Registrar vehículo");
+            ventana.setScene(scene);
+            ventana.initOwner(tablaVehiculos.getScene().getWindow());
+            ventana.initModality(javafx.stage.Modality.APPLICATION_MODAL);
+            ventana.setResizable(false);
+
+            ventana.showAndWait();
+
+            // recarga la tabla después de cerrar el formulario
+            cargarVehiculos();
+
+        } catch (java.io.IOException e) {
+
+            lblMensaje.setText(
+                    "No se pudo abrir el formulario de registro."
+            );
+        }
     }
 
-    // edita el vehículo seleccionado
+
+    // abre el formulario con los datos del vehículo seleccionado
     @FXML
     private void editarVehiculo() {
 
@@ -269,10 +356,55 @@ public class MainController {
             return;
         }
 
-        lblMensaje.setText(
-                "El formulario de edición se implementará en el siguiente paso."
-        );
+        if (seleccionado.getEstado().toString().equals("ENTREGADO")) {
+            lblMensaje.setText(
+                    "No se puede editar un vehículo que ya fue entregado."
+            );
+            return;
+        }
+
+        try {
+
+            javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(
+                    getClass().getResource(
+                            "/org/example/motosur/view/registro-view.fxml"
+                    )
+            );
+
+            javafx.scene.Parent root = loader.load();
+
+            RegistroController controlador = loader.getController();
+
+            controlador.prepararEdicion(seleccionado);
+
+            javafx.scene.Scene scene = new javafx.scene.Scene(root);
+
+            scene.getStylesheets().add(
+                    getClass().getResource(
+                            "/org/example/motosur/css/registro.css"
+                    ).toExternalForm()
+            );
+
+            javafx.stage.Stage ventana = new javafx.stage.Stage();
+
+            ventana.setTitle("MotorSur - Editar vehículo");
+            ventana.setScene(scene);
+            ventana.initOwner(tablaVehiculos.getScene().getWindow());
+            ventana.initModality(javafx.stage.Modality.APPLICATION_MODAL);
+            ventana.setResizable(false);
+
+            ventana.showAndWait();
+
+            cargarVehiculos();
+
+        } catch (java.io.IOException e) {
+
+            lblMensaje.setText(
+                    "No se pudo abrir el formulario de edición."
+            );
+        }
     }
+
 
     // elimina el vehículo seleccionado
     @FXML
