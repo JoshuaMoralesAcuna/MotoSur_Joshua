@@ -7,6 +7,7 @@ module org.example.motosur {
     requires java.sql;
 
     opens org.example.motosur to javafx.fxml;
+    opens org.example.motosur.controller to javafx.fxml;
     exports org.example.motosur;
 }
 

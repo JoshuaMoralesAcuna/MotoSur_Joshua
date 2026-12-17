@@ -1,0 +1,115 @@
+
+/* estilo general de la ventana */
+.root {
+    -fx-font-family: "Arial";
+    -fx-background-color: #F5F6F8;
+}
+
+/* encabezado */
+.header {
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent #DDE1E6 transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.titulo {
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #26384A;
+}
+
+.subtitulo {
+    -fx-font-size: 13px;
+    -fx-text-fill: #737D88;
+}
+
+/* indicadores */
+.texto-indicador {
+    -fx-font-size: 12px;
+    -fx-text-fill: #737D88;
+}
+
+.valor-indicador {
+    -fx-font-size: 21px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #315D85;
+}
+
+/* títulos de sección */
+.titulo-seccion {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #26384A;
+}
+
+/* campos de texto y selectores */
+.text-field,
+.combo-box {
+    -fx-background-color: white;
+    -fx-border-color: #D5DAE0;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+    -fx-padding: 8px;
+    -fx-font-size: 13px;
+}
+
+/* botones */
+.button {
+    -fx-background-color: #E8EDF2;
+    -fx-text-fill: #26384A;
+    -fx-font-size: 13px;
+    -fx-padding: 9px 15px;
+    -fx-background-radius: 4px;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #D9E1E9;
+}
+
+.boton-principal {
+    -fx-background-color: #315D85;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.boton-principal:hover {
+    -fx-background-color: #274B6C;
+}
+
+/* tabla */
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #DDE1E6;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #E9EDF1;
+}
+
+.table-view .column-header {
+    -fx-background-color: #E9EDF1;
+    -fx-size: 35px;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: #344454;
+    -fx-font-weight: bold;
+}
+
+.table-row-cell {
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent #EDF0F2 transparent;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #DCE8F2;
+}
+
+/* mensajes */
+.mensaje {
+    -fx-font-size: 12px;
+    -fx-text-fill: #536273;
+}

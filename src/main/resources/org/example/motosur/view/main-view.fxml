@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="org.example.motosur.controller.MainController"
+            prefWidth="1100"
+            prefHeight="700">
+
+    <top>
+        <VBox spacing="12" styleClass="header">
+            <padding>
+                <Insets top="22" right="25" bottom="18" left="25"/>
+            </padding>
+
+            <Label text="MotorSur" styleClass="titulo"/>
+            <Label text="Sistema de gestión de vehículos en mantención"
+                   styleClass="subtitulo"/>
+
+            <HBox spacing="25">
+                <VBox spacing="5">
+                    <Label text="Total de vehículos" styleClass="texto-indicador"/>
+                    <Label fx:id="lblTotalVehiculos"
+                           text="0"
+                           styleClass="valor-indicador"/>
+                </VBox>
+
+                <VBox spacing="5">
+                    <Label text="Valor total de mantenciones"
+                           styleClass="texto-indicador"/>
+                    <Label fx:id="lblValorTotal"
+                           text="0"
+                           styleClass="valor-indicador"/>
+                </VBox>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="15">
+            <padding>
+                <Insets top="22" right="25" bottom="22" left="25"/>
+            </padding>
+
+            <Label text="Vehículos registrados" styleClass="titulo-seccion"/>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <TextField fx:id="txtBuscar"
+                           promptText="Buscar por patente o propietario..."/>
+
+                <ComboBox fx:id="cmbFiltroTipo"
+                          promptText="Todos los tipos"
+                          prefWidth="180"/>
+
+                <Button text="Buscar" onAction="#buscarVehiculos"/>
+            </HBox>
+
+            <TableView fx:id="tablaVehiculos">
+                <columns>
+                    <TableColumn fx:id="colPatente"
+                                 text="Patente"
+                                 prefWidth="120"/>
+
+                    <TableColumn fx:id="colTipo"
+                                 text="Tipo"
+                                 prefWidth="130"/>
+
+                    <TableColumn fx:id="colPropietario"
+                                 text="Propietario"
+                                 prefWidth="200"/>
+
+                    <TableColumn fx:id="colEstado"
+                                 text="Estado"
+                                 prefWidth="160"/>
+
+                    <TableColumn fx:id="colCosto"
+                                 text="Costo mantención"
+                                 prefWidth="170"/>
+                </columns>
+            </TableView>
+
+            <HBox spacing="10">
+                <Button text="Registrar vehículo"
+                        styleClass="boton-principal"
+                        onAction="#abrirRegistro"/>
+
+                <Button text="Editar"
+                        onAction="#editarVehiculo"/>
+
+                <Button text="Eliminar"
+                        onAction="#eliminarVehiculo"/>
+
+                <Button text="Avanzar estado"
+                        onAction="#avanzarEstado"/>
+            </HBox>
+
+            <Label fx:id="lblMensaje"
+                   text="Sistema listo."
+                   styleClass="mensaje"/>
+
+        </VBox>
+    </center>
+
+
+</BorderPane>
