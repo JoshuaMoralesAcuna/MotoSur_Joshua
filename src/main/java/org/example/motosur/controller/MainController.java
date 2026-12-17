@@ -1,8 +1,12 @@
 
 package org.example.motosur.controller;
 
+import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -10,23 +14,24 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 
 import org.example.motosur.model.Vehiculo;
+import org.example.motosur.repository.VehiculoRepository;
+
+import java.sql.SQLException;
+import java.text.NumberFormat;
+import java.util.Locale;
 
 // controlador de la ventana principal de MotorSur
 public class MainController {
 
-    // campo de búsqueda
     @FXML
     private TextField txtBuscar;
 
-    // selector para filtrar por tipo de vehículo
     @FXML
     private ComboBox<String> cmbFiltroTipo;
 
-    // tabla principal
     @FXML
     private TableView<Vehiculo> tablaVehiculos;
 
-    // columnas de la tabla
     @FXML
     private TableColumn<Vehiculo, String> colPatente;
 
@@ -42,22 +47,33 @@ public class MainController {
     @FXML
     private TableColumn<Vehiculo, String> colCosto;
 
-    // indicadores de la ventana
     @FXML
     private Label lblTotalVehiculos;
 
     @FXML
     private Label lblValorTotal;
 
-    // area para mostrar mensajes
     @FXML
     private Label lblMensaje;
 
+    // repository: centraliza las operaciones con los datos
+    private final VehiculoRepository vehiculoRepository =
+            new VehiculoRepository();
+
+    // lista que contiene los vehículos cargados desde la base de datos
+    // se utiliza como caché para mostrar y filtrar los datos en la tabla
+    private final ObservableList<Vehiculo> listaVehiculos =
+            FXCollections.observableArrayList();
+
+    // lista que muestra los resultados del filtro en la tabla
+    private final ObservableList<Vehiculo> listaFiltrada =
+            FXCollections.observableArrayList();
+
     // se ejecuta cuando se carga la ventana
-// Se ejecuta cuando se carga la ventana.
     @FXML
     public void initialize() {
 
+        // configura las opciones del filtro
         cmbFiltroTipo.setItems(
                 FXCollections.observableArrayList(
                         "Todos",
@@ -69,38 +85,293 @@ public class MainController {
 
         cmbFiltroTipo.setValue("Todos");
 
+        // conecta la lista filtrada con la tabla
+        tablaVehiculos.setItems(listaFiltrada);
+
+        // configura la información de cada columna
+        colPatente.setCellValueFactory(
+                dato -> new ReadOnlyStringWrapper(
+                        dato.getValue().getPatente()
+                )
+        );
+
+        colTipo.setCellValueFactory(
+                dato -> new ReadOnlyStringWrapper(
+                        dato.getValue().getTipo()
+                )
+        );
+
+        colPropietario.setCellValueFactory(
+                dato -> new ReadOnlyStringWrapper(
+                        dato.getValue().getPropietario() != null
+                                ? dato.getValue().getPropietario().getNombreCompleto()
+                                : "Sin propietario"
+                )
+        );
+
+        colEstado.setCellValueFactory(
+                dato -> new ReadOnlyStringWrapper(
+                        dato.getValue().getEstado().toString()
+                )
+        );
+
+        colCosto.setCellValueFactory(
+                dato -> new ReadOnlyStringWrapper(
+                        formatearCosto(
+                                vehiculoRepository.calcularCostoFinal(
+                                        dato.getValue()
+                                )
+                        )
+                )
+        );
+
+        // actualiza los resultados cuando cambia el texto de búsqueda
+        txtBuscar.textProperty().addListener(
+                (observable, valorAnterior, valorNuevo) -> filtrarVehiculos()
+        );
+
+        // actualiza los resultados cuando cambia el tipo seleccionado
+        cmbFiltroTipo.valueProperty().addListener(
+                (observable, valorAnterior, valorNuevo) -> filtrarVehiculos()
+        );
+
+        // inicializa los indicadores
         lblTotalVehiculos.setText("0");
         lblValorTotal.setText("$0");
+
+        // carga los datos desde MySQL
+        cargarVehiculos();
+    }
+
+    // obtiene los vehículos desde la base de datos
+    private void cargarVehiculos() {
+
+        try {
+
+            listaVehiculos.setAll(
+                    vehiculoRepository.obtenerVehiculos()
+            );
+
+            actualizarIndicadores();
+            filtrarVehiculos();
+
+            lblMensaje.setText(
+                    "Vehículos cargados correctamente."
+            );
+
+        } catch (SQLException e) {
+
+            // Si MySQL no está disponible, la aplicación sigue abierta
+            listaVehiculos.clear();
+            listaFiltrada.clear();
+
+            lblTotalVehiculos.setText("0");
+            lblValorTotal.setText("$0");
+
+            lblMensaje.setText(
+                    "No se pudo conectar con la base de datos. "
+                            + "Verifique la configuración de MySQL."
+            );
+        }
+    }
+
+    // actualiza el total de vehículos y el valor acumulado
+    private void actualizarIndicadores() {
+
+        int total = listaVehiculos.size();
+        double valorTotal = 0;
+
+        for (Vehiculo vehiculo : listaVehiculos) {
+
+            valorTotal += vehiculoRepository.calcularCostoFinal(
+                    vehiculo
+            );
+        }
+
+        lblTotalVehiculos.setText(
+                String.valueOf(total)
+        );
+
+        lblValorTotal.setText(
+                formatearCosto(valorTotal)
+        );
+    }
+
+    // aplica la búsqueda y el filtro por tipo
+    private void filtrarVehiculos() {
+
+        String texto = txtBuscar.getText();
+
+        if (texto == null) {
+            texto = "";
+        }
+
+        texto = texto.trim().toLowerCase();
+
+        String tipoSeleccionado = cmbFiltroTipo.getValue();
+
+        listaFiltrada.clear();
+
+        for (Vehiculo vehiculo : listaVehiculos) {
+
+            // comprueba si coincide con la búsqueda
+            String patente = vehiculo.getPatente().toLowerCase();
+
+            String nombrePropietario = "";
+
+            if (vehiculo.getPropietario() != null) {
+                nombrePropietario = vehiculo.getPropietario()
+                        .getNombreCompleto()
+                        .toLowerCase();
+            }
+
+            boolean coincideBusqueda =
+                    patente.contains(texto)
+                            || nombrePropietario.contains(texto);
+
+            // comprueba si coincide con el tipo seleccionado
+            boolean coincideTipo =
+                    tipoSeleccionado == null
+                            || tipoSeleccionado.equals("Todos")
+                            || vehiculo.getTipo().equals(tipoSeleccionado);
+
+            if (coincideBusqueda && coincideTipo) {
+                listaFiltrada.add(vehiculo);
+            }
+        }
     }
 
     // busca vehículos según el texto ingresado
     @FXML
     private void buscarVehiculos() {
-        lblMensaje.setText("La búsqueda se implementará en el siguiente paso.");
+        filtrarVehiculos();
     }
 
     // abre el formulario para registrar un vehículo
     @FXML
     private void abrirRegistro() {
-        lblMensaje.setText("El formulario de registro se implementará próximamente.");
+        lblMensaje.setText(
+                "El formulario de registro se implementará en el siguiente paso."
+        );
     }
 
     // edita el vehículo seleccionado
     @FXML
     private void editarVehiculo() {
-        lblMensaje.setText("La edición se implementará próximamente.");
+
+        Vehiculo seleccionado = tablaVehiculos.getSelectionModel()
+                .getSelectedItem();
+
+        if (seleccionado == null) {
+            lblMensaje.setText(
+                    "Seleccione un vehículo para editar."
+            );
+            return;
+        }
+
+        lblMensaje.setText(
+                "El formulario de edición se implementará en el siguiente paso."
+        );
     }
 
     // elimina el vehículo seleccionado
     @FXML
     private void eliminarVehiculo() {
-        lblMensaje.setText("La eliminación se implementará próximamente.");
+
+        Vehiculo seleccionado = tablaVehiculos.getSelectionModel()
+                .getSelectedItem();
+
+        if (seleccionado == null) {
+            lblMensaje.setText(
+                    "Seleccione un vehículo para eliminar."
+            );
+            return;
+        }
+
+        if (seleccionado.getEstado().toString().equals("ENTREGADO")) {
+            lblMensaje.setText(
+                    "No se puede eliminar un vehículo que ya fue entregado."
+            );
+            return;
+        }
+
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+
+        confirmacion.setTitle("Confirmar eliminación");
+        confirmacion.setHeaderText("Eliminar vehículo");
+        confirmacion.setContentText(
+                "¿Está seguro de eliminar el vehículo con patente "
+                        + seleccionado.getPatente() + "?"
+        );
+
+        if (confirmacion.showAndWait().orElse(ButtonType.CANCEL)
+                == ButtonType.OK) {
+
+            try {
+
+                vehiculoRepository.eliminarVehiculo(seleccionado);
+
+                cargarVehiculos();
+
+                lblMensaje.setText(
+                        "Vehículo eliminado correctamente."
+                );
+
+            } catch (SQLException | IllegalStateException e) {
+
+                lblMensaje.setText(
+                        "No se pudo eliminar el vehículo: "
+                                + e.getMessage()
+                );
+            }
+        }
     }
 
     // avanza el estado del vehículo seleccionado
     @FXML
     private void avanzarEstado() {
-        lblMensaje.setText("El cambio de estado se implementará próximamente.");
+
+        Vehiculo seleccionado = tablaVehiculos.getSelectionModel()
+                .getSelectedItem();
+
+        if (seleccionado == null) {
+            lblMensaje.setText(
+                    "Seleccione un vehículo para avanzar su estado."
+            );
+            return;
+        }
+
+        try {
+
+            vehiculoRepository.avanzarEstado(seleccionado);
+
+            cargarVehiculos();
+
+            lblMensaje.setText(
+                    "Estado del vehículo actualizado correctamente."
+            );
+
+        } catch (SQLException | IllegalStateException e) {
+
+            lblMensaje.setText(
+                    "No se pudo actualizar el estado: "
+                            + e.getMessage()
+            );
+        }
+    }
+
+    // da formato al costo en pesos chilenos
+    private String formatearCosto(double costo) {
+
+        NumberFormat formato = NumberFormat.getCurrencyInstance(
+                Locale.forLanguageTag("es-CL")
+        );
+
+        formato.setMaximumFractionDigits(0);
+        formato.setMinimumFractionDigits(0);
+
+        return formato.format(costo);
     }
 }
+
 
